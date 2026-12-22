@@ -50,4 +50,17 @@ if [ -n "$_sv_cfg" ] && [ -f "$_sv_cfg" ] &&
     export DISABLE_EMBED_CA=true
 fi
 
+# Strip literal shell redirection tokens (e.g. ">/dev/null") when invoked via systemd ExecStart
+_sv_argc=$#
+_sv_i=0
+while [ "$_sv_i" -lt "$_sv_argc" ]; do
+    _sv_arg=$1
+    shift
+    _sv_i=$((_sv_i + 1))
+    case "$_sv_arg" in
+        '>/dev/null'|'2>/dev/null'|'>/dev/null 2>&1') continue ;;
+    esac
+    set -- "$@" "$_sv_arg"
+done
+
 exec "$@"
