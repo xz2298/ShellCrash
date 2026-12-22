@@ -722,7 +722,7 @@ debug() {
             }
             wait
         else
-            "$TMPDIR"/CrashCore -t -d "$BINDIR" -f "$TMPDIR"/config.yaml
+            "$CRASHDIR"/starts/vault_exec.sh "$TMPDIR"/CrashCore -t -d "$BINDIR" -f "$TMPDIR"/config.yaml
         fi
         rm -rf "$TMPDIR"/CrashCore
         line_break

@@ -55,7 +55,7 @@ core_check(){
         COMMAND='"$TMPDIR/CrashCore run -D $BINDIR -C $TMPDIR/jsons"'
     elif [ -z "$sbcheck" ] && "$TMPDIR"/core_new -h 2>&1 | grep -q '\-t';then
         v=$("$TMPDIR"/core_new -v 2>/dev/null | head -n 1 | sed 's/ linux.*//;s/.* //')
-        COMMAND='"$TMPDIR/CrashCore -d $BINDIR -f $TMPDIR/config.yaml"'
+        COMMAND='"$CRASHDIR/starts/vault_exec.sh $TMPDIR/CrashCore -d $BINDIR -f $TMPDIR/config.yaml"'
     fi
     if [ -z "$v" ]; then
         rm -rf "$1" "$TMPDIR"/core_new

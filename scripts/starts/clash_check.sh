@@ -1,5 +1,21 @@
 
+. "$CRASHDIR"/libs/subvault.sh
+
 clash_check() { #clash启动前检查
+    # SubVault 零明文加密配置：跳过明文 grep，强制使用支持 CLASH_AGE_SECRET_KEY 的 Mihomo 内核
+    if is_vault_config "$core_config"; then
+        [ "$crashcore" != "meta" ] && core_exchange meta 'SubVault加密配置'
+        check_core
+        if ! subvault_core_supports_age "$TMPDIR/CrashCore"; then
+            logger "当前 Mihomo 内核不支持 CLASH_AGE_SECRET_KEY，请升级至官方最新版 Mihomo！" 31
+            exit 1
+        fi
+        if ! subvault_bin >/dev/null 2>&1; then
+            logger "未找到 subvault-helper，请将其放置于 $CRASHDIR/tools/subvault-helper！" 31
+            exit 1
+        fi
+        return 0
+    fi
     #检测vless/hysteria协议
     [ "$crashcore" != "meta" ] && [ -n "$(cat $core_config | grep -oE 'type: vless|type: hysteria')" ] && core_exchange meta 'vless/hy协议'
     #检测是否存在高级版规则或者tun模式

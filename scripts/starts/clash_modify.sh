@@ -6,8 +6,11 @@ prepare_clash_base_config() {
     [ "$ipv6_dns" != "OFF" ] && dns_v6='true' || dns_v6='false'
     external="external-controller: 0.0.0.0:$db_port"
     if [ "$redir_mod" = "Mix" -o "$redir_mod" = "Tun" ]; then
-        [ "$crashcore" = 'meta' ] && tun_meta=', device: utun, auto-route: false, auto-detect-interface: false'
-        tun="tun: {enable: true, stack: mips$tun_meta}"
+        if [ "$crashcore" = 'meta' ]; then
+            tun='tun: {enable: true, stack: mixed, device: utun, auto-route: false, auto-detect-interface: false}'
+        else
+            tun='tun: {enable: true, stack: mips}'
+        fi
     else
         tun='tun: {enable: false}'
     fi
@@ -308,6 +311,25 @@ finalize_clash_yaml() {
 
 #修饰clash配置文件
 modify_yaml() {
+    . "$CRASHDIR"/libs/subvault.sh
+    if is_vault_config "$core_config"; then
+        prepare_clash_base_config
+        generate_set_and_hosts_yaml
+        if ! subvault_render "$core_config" "$TMPDIR/config.yaml"; then
+            logger "SubVault 零明文配置渲染失败！请检查 subvault-helper 与本地种子文件。" 31
+            rm -f "$TMPDIR"/config.yaml
+            exit 1
+        fi
+        "$CRASHDIR"/starts/vault_exec.sh "$TMPDIR"/CrashCore -t -d "$BINDIR" -f "$TMPDIR"/config.yaml >/dev/null
+        if [ "$?" != 0 ]; then
+            logger "$("$CRASHDIR"/starts/vault_exec.sh "$TMPDIR"/CrashCore -t -d "$BINDIR" -f "$TMPDIR"/config.yaml 2>&1 | grep -Eo 'error.*=.*|fatal.*=.*' | head -n 3)" 31
+            logger "SubVault 加密配置文件校验失败！已中止启动（拒绝明文降级）。" 31
+            rm -f "$TMPDIR"/config.yaml
+            exit 1
+        fi
+        finalize_clash_yaml
+        return 0
+    fi
     prepare_clash_base_config
     generate_set_and_hosts_yaml
     split_and_customize_yaml_parts

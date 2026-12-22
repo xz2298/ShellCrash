@@ -118,7 +118,7 @@ debug)
     if [ -n "$2" ]; then
         if echo "$crashcore" | grep -q 'singbox'; then
             sed -i "s/\"level\": \"info\"/\"level\": \"$2\"/" "$TMPDIR"/jsons/log.json 2>/dev/null
-        else
+        elif ! head -n 1 "$TMPDIR"/config.yaml 2>/dev/null | grep -q '^-----BEGIN AGE ENCRYPTED FILE-----$'; then
             sed -i "s/log-level: info/log-level: $2/" "$TMPDIR"/config.yaml
         fi
         [ "$3" = flash ] && dir="$CRASHDIR" || dir="$TMPDIR"
